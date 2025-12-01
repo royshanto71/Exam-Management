@@ -1,0 +1,23 @@
+{
+  "title": "Bachelor Degree (Honours) 3rd Year Examination-2021",
+  "year": "2021",
+  "subjects": [
+    {
+      "name": "Computer Science",
+      "courses": [
+        {"code": "501", "title": "Data Structures", "credit": 3},
+        {"code": "502", "title": "Algorithms", "credit": 3},
+        {"code": "503", "title": "Database Systems", "credit": 4},
+        {"code": "504", "title": "Software Engineering", "credit": 3}
+      ]
+    },
+    {
+      "name": "Mathematics",
+      "courses": [
+        {"code": "401", "title": "Linear Algebra", "credit": 4},
+        {"code": "402", "title": "Calculus II", "credit": 4},
+        {"code": "403", "title": "Statistics", "credit": 3}
+      ]
+    }
+  ]
+}

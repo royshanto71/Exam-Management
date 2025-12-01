@@ -1,0 +1,59 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-gray-50 text-gray-900 antialiased;
+  }
+}
+
+/* Improved Print Styles */
+@media print {
+  /* Hide everything marked with no-print */
+  .no-print {
+    display: none !important;
+  }
+
+  /* Reset body styles for printing */
+  body {
+    background: white !important;
+    color: black !important;
+  }
+
+  /* Ensure the main containers take full width and remove shadows/borders */
+  #result-container, #admit-container {
+    display: block !important; /* Ensure the active one is block */
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+  }
+
+  /* Hide the container that is explicitly hidden by JS logic */
+  .hidden {
+    display: none !important;
+  }
+
+  /* Ensure text is readable */
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}
+
+.loader {
+  border: 3px solid #f3f3f3;
+  border-radius: 50%;
+  border-top: 3px solid #3498db;
+  width: 20px;
+  height: 20px;
+  -webkit-animation: spin 1s linear infinite;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}

@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | School Management</title>
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body class="bg-gray-50 flex h-screen overflow-hidden">
+
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebar-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-20 hidden md:hidden transition-opacity"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="w-64 bg-brand-900 text-white fixed inset-y-0 left-0 transform -translate-x-full md:relative md:translate-x-0 transition-transform duration-200 ease-in-out z-30 flex flex-col h-full">
+        <div class="p-6 border-b border-brand-800 flex justify-between items-center">
+            <h1 class="text-xl font-bold flex items-center gap-2">
+                <i data-lucide="layout-dashboard"></i> Admin Panel
+            </h1>
+            <button id="close-sidebar-btn" class="md:hidden text-brand-200 hover:text-white">
+                <i data-lucide="x"></i>
+            </button>
+        </div>
+        <nav class="flex-1 p-4 space-y-2 overflow-y-auto">
+            <button id="nav-exams" class="w-full flex items-center gap-3 px-4 py-3 rounded hover:bg-brand-800 text-brand-100 transition-colors text-left">
+                <i data-lucide="book-open"></i> Manage Exams
+            </button>
+            <button id="nav-students" class="w-full flex items-center gap-3 px-4 py-3 rounded bg-brand-800 text-white transition-colors text-left">
+                <i data-lucide="users"></i> Students
+            </button>
+            <button id="nav-upload" class="w-full flex items-center gap-3 px-4 py-3 rounded hover:bg-brand-800 text-brand-100 transition-colors text-left">
+                <i data-lucide="upload-cloud"></i> Data Upload
+            </button>
+            <button id="nav-settings" class="w-full flex items-center gap-3 px-4 py-3 rounded hover:bg-brand-800 text-brand-100 transition-colors text-left">
+                <i data-lucide="settings"></i> Settings
+            </button>
+        </nav>
+        <div class="p-4 border-t border-brand-800">
+            <button id="logout-btn" class="flex items-center gap-2 text-sm text-brand-200 hover:text-white transition-colors w-full">
+                <i data-lucide="log-out"></i> Sign Out
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col overflow-hidden w-full">
+        <!-- Mobile Header -->
+        <header class="bg-white shadow-sm p-4 md:hidden flex justify-between items-center z-10 relative">
+            <span class="font-bold text-brand-900 flex items-center gap-2">
+                <i data-lucide="shield-check" class="h-5 w-5 text-brand-600"></i> School Admin
+            </span>
+            <button id="mobile-menu-btn" class="text-gray-600 p-1 rounded hover:bg-gray-100">
+                <i data-lucide="menu"></i>
+            </button>
+        </header>
+
+        <main class="flex-1 overflow-y-auto p-4 md:p-6 relative">
+            
+            <!-- Exams View -->
+            <div id="view-exams" class="hidden space-y-6">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <h2 class="text-2xl font-bold text-gray-800">Exam Management</h2>
+                    <a href="/sample_exam.json" download="sample_exam.json" class="text-brand-600 hover:underline text-sm flex items-center gap-1 bg-white px-3 py-1 rounded border shadow-sm">
+                        <i data-lucide="download" class="h-4 w-4"></i> Template
+                    </a>
+                </div>
+
+                <!-- Create Exam Card -->
+                <div class="bg-white p-6 rounded-lg shadow-md mb-8">
+                    <h3 class="font-semibold text-lg mb-4 border-b pb-2">Create New Exam</h3>
+                    <details class="mb-6 bg-blue-50 border border-blue-100 rounded-md">
+                        <summary class="px-4 py-2 cursor-pointer text-sm font-medium text-blue-700 flex items-center gap-2">
+                            <i data-lucide="info" class="h-4 w-4"></i> View Expected JSON Format
+                        </summary>
+                        <div class="p-4 bg-gray-800 text-gray-100 rounded-b-md overflow-x-auto">
+<pre class="text-xs font-mono">
+{
+  "title": "Bachelor Degree (Honours) 3rd Year Examination-2021",
+  "year": "2021",
+  "subjects": [
+    {
+      "name": "Computer Science",
+      "courses": [
+        { "code": "501", "title": "Data Structures", "credit": 3 },
+        { "code": "502", "title": "Algorithms", "credit": 3 }
+      ]
+    }
+  ]
+}
+</pre>
+                        </div>
+                    </details>
+
+                    <div class="flex flex-col md:flex-row gap-4 items-start">
+                        <div class="flex-1 w-full">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Upload Exam Definition (JSON)</label>
+                            <input type="file" id="exam-json-input" accept=".json" class="block w-full text-sm text-gray-500
+                                file:mr-4 file:py-2 file:px-4
+                                file:rounded-full file:border-0
+                                file:text-sm file:font-semibold
+                                file:bg-brand-50 file:text-brand-700
+                                hover:file:bg-brand-100
+                            "/>
+                        </div>
+                        <button id="create-exam-btn" disabled class="mt-6 md:mt-0 bg-brand-600 disabled:bg-gray-300 text-white px-6 py-2 rounded font-medium transition-colors w-full md:w-auto">
+                            Create Exam
+                        </button>
+                    </div>
+                    <p id="exam-file-name" class="mt-2 text-sm text-gray-600 hidden"></p>
+                </div>
+
+                <!-- Exams List -->
+                <div class="bg-white rounded shadow-sm overflow-hidden overflow-x-auto">
+                    <table class="w-full text-sm text-left min-w-[600px]">
+                        <thead class="bg-gray-50 text-gray-600 uppercase border-b">
+                            <tr>
+                                <th class="px-6 py-3">Exam Title</th>
+                                <th class="px-6 py-3">Year</th>
+                                <th class="px-6 py-3">Created At</th>
+                                <th class="px-6 py-3 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="exams-table-body" class="divide-y divide-gray-100">
+                            <tr><td colspan="4" class="px-6 py-8 text-center text-gray-500">Loading exams...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Students View -->
+            <div id="view-students" class="space-y-6">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <h2 class="text-2xl font-bold text-gray-800">Student Records</h2>
+                    <button onclick="document.getElementById('nav-upload').click()" class="bg-brand-600 text-white px-4 py-2 rounded hover:bg-brand-700 text-sm flex items-center gap-2 shadow-sm">
+                        <i data-lucide="plus"></i> <span class="hidden sm:inline">Add New</span>
+                    </button>
+                </div>
+
+                <!-- Search & Filter Bar -->
+                <div class="bg-white p-4 rounded shadow-sm flex flex-col md:flex-row gap-4 items-center">
+                    <div class="relative flex-1 w-full">
+                        <input type="text" id="student-search" placeholder="Search by name or roll number..." 
+                            class="w-full pl-10 pr-4 py-2 border rounded focus:ring-2 focus:ring-brand-500 outline-none">
+                        <i data-lucide="search" class="absolute left-3 top-2.5 h-5 w-5 text-gray-400"></i>
+                    </div>
+                    
+                    <select id="filter-exam" class="w-full md:w-64 p-2 border border-gray-300 rounded focus:ring-2 focus:ring-brand-500 outline-none text-sm">
+                        <option value="">All Exams</option>
+                    </select>
+
+                    <button id="bulk-delete-btn" class="hidden bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 text-sm flex items-center gap-2 shadow-sm transition-all">
+                        <i data-lucide="trash-2" class="h-4 w-4"></i> Delete Selected (<span id="selected-count">0</span>)
+                    </button>
+                </div>
+
+                <!-- Table -->
+                <div class="bg-white rounded shadow-sm overflow-hidden overflow-x-auto">
+                    <table class="w-full text-sm text-left min-w-[800px]">
+                        <thead class="bg-gray-50 text-gray-600 uppercase border-b">
+                            <tr>
+                                <th class="px-6 py-3 w-10">
+                                    <input type="checkbox" id="select-all-students" class="rounded border-gray-300 text-brand-600 focus:ring-brand-500">
+                                </th>
+                                <th class="px-6 py-3">Roll No</th>
+                                <th class="px-6 py-3">Name</th>
+                                <th class="px-6 py-3">Exam</th>
+                                <th class="px-6 py-3">Session</th>
+                                <th class="px-6 py-3">Status</th>
+                                <th class="px-6 py-3 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="students-table-body" class="divide-y divide-gray-100">
+                            <tr>
+                                <td colspan="7" class="px-6 py-8 text-center text-gray-500">Loading students...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Upload View -->
+            <div id="view-upload" class="hidden space-y-6 max-w-3xl mx-auto">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <h2 class="text-2xl font-bold text-gray-800">Bulk Data Upload</h2>
+                    <a href="/sample_data.json" download="sample_data.json" class="text-brand-600 hover:underline text-sm flex items-center gap-1 bg-white px-3 py-1 rounded border shadow-sm">
+                        <i data-lucide="download" class="h-4 w-4"></i> Template
+                    </a>
+                </div>
+                
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Select Exam</label>
+                        <select id="upload-exam-select" class="w-full p-2 border border-gray-300 rounded focus:ring-2 focus:ring-brand-500 outline-none">
+                            <option value="">-- Select an Exam --</option>
+                        </select>
+                        <p class="text-xs text-gray-500 mt-1">Students will be linked to this exam.</p>
+                    </div>
+
+                    <h3 class="font-semibold text-lg mb-4 flex items-center gap-2">
+                        <i data-lucide="file-json" class="text-brand-600"></i> Upload Student Data
+                    </h3>
+
+                    <details class="mb-6 bg-blue-50 border border-blue-100 rounded-md">
+                        <summary class="px-4 py-2 cursor-pointer text-sm font-medium text-blue-700 flex items-center gap-2">
+                            <i data-lucide="info" class="h-4 w-4"></i> View Expected JSON Format
+                        </summary>
+                        <div class="p-4 bg-gray-800 text-gray-100 rounded-b-md overflow-x-auto">
+<pre class="text-xs font-mono">
+[
+  {
+    "roll_number": "213401",
+    "name": "Sarah Ahmed",
+    "father_name": "Ahmed Ali",
+    "mother_name": "Fatima Begum",
+    "college": "Dhaka City College",
+    "college_code": "5701",
+    "exam_center": "Tejgaon College",
+    "center_code": "349",
+    "exam_code": "2203",
+    "session": "2018-19",
+    "subject": "Computer Science",
+    "reg_number": "18234098",
+    "student_type": "Regular",
+    "results": {
+      "gpa": "3.75",
+      "status": "Passed",
+      "course_grades": [
+        { "code": "501", "grade": "A+" }
+      ]
+    }
+  }
+]
+</pre>
+                        </div>
+                    </details>
+                    
+                    <div class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:bg-gray-50 transition-colors relative">
+                        <input type="file" id="json-file-input" accept=".json" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                        <div class="pointer-events-none">
+                            <i data-lucide="upload" class="h-10 w-10 text-gray-400 mx-auto mb-2"></i>
+                            <p class="text-gray-600 font-medium">Click to upload or drag and drop</p>
+                            <p class="text-xs text-gray-400 mt-1">JSON files only</p>
+                        </div>
+                    </div>
+                    <p id="file-name" class="mt-2 text-sm text-gray-600 text-center hidden"></p>
+
+                    <div class="mt-6 flex justify-end">
+                        <button id="process-upload-btn" disabled class="bg-brand-600 disabled:bg-gray-300 text-white px-6 py-2 rounded font-medium transition-colors flex items-center gap-2 w-full sm:w-auto justify-center">
+                            Process Data
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-gray-900 text-green-400 p-4 rounded-lg font-mono text-xs h-48 overflow-y-auto shadow-inner" id="upload-logs">
+                    <p class="opacity-50">> System ready for upload...</p>
+                </div>
+            </div>
+
+            <!-- Settings View -->
+            <div id="view-settings" class="hidden space-y-6 max-w-3xl mx-auto">
+                <h2 class="text-2xl font-bold text-gray-800">University Settings</h2>
+                <div class="bg-white p-6 rounded-lg shadow-md space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">University Name</label>
+                            <input type="text" id="set-uni-name" class="w-full border rounded p-2">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Sub Header (e.g. Location)</label>
+                            <input type="text" id="set-uni-sub" class="w-full border rounded p-2">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Admit Card Title</label>
+                            <input type="text" id="set-admit-title" class="w-full border rounded p-2">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Controller Name</label>
+                            <input type="text" id="set-controller-name" class="w-full border rounded p-2">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Logo URL</label>
+                            <input type="text" id="set-logo-url" class="w-full border rounded p-2">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Controller Signature URL</label>
+                            <input type="text" id="set-sign-url" class="w-full border rounded p-2">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Principal Signature Placeholder Text</label>
+                            <input type="text" id="set-principal-text" class="w-full border rounded p-2">
+                        </div>
+                    </div>
+                    <div class="flex justify-end gap-3 pt-4 border-t">
+                        <button id="init-settings-btn" class="text-gray-600 hover:underline text-sm">Initialize Defaults</button>
+                        <button id="save-settings-btn" class="bg-brand-600 text-white px-6 py-2 rounded hover:bg-brand-700">Save Settings</button>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Edit Student Modal -->
+    <div id="edit-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto flex flex-col">
+            <div class="p-6 border-b flex justify-between items-center sticky top-0 bg-white z-10">
+                <h3 class="text-xl font-bold text-gray-800">Student Details</h3>
+                <button id="close-modal-btn" class="text-gray-500 hover:text-gray-700"><i data-lucide="x"></i></button>
+            </div>
+            <div class="p-6 space-y-4 flex-grow overflow-y-auto">
+                <input type="hidden" id="edit-student-id">
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Name</label>
+                        <input type="text" id="edit-name" class="w-full border rounded p-2">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Roll Number</label>
+                        <input type="text" id="edit-roll" class="w-full border rounded p-2">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Father's Name</label>
+                        <input type="text" id="edit-father" class="w-full border rounded p-2">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Mother's Name</label>
+                        <input type="text" id="edit-mother" class="w-full border rounded p-2">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Registration No</label>
+                        <input type="text" id="edit-reg" class="w-full border rounded p-2">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Session</label>
+                        <input type="text" id="edit-session" class="w-full border rounded p-2">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Subject</label>
+                        <input type="text" id="edit-subject" class="w-full border rounded p-2">
+                    </div>
+                     <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Student Type</label>
+                        <select id="edit-type" class="w-full border rounded p-2">
+                            <option value="Regular">Regular</option>
+                            <option value="Irregular">Irregular</option>
+                            <option value="Private">Private</option>
+                        </select>
+                    </div>
+                    <!-- Codes -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Exam Code</label>
+                        <input type="text" id="edit-exam-code" class="w-full border rounded p-2">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">College Code</label>
+                        <input type="text" id="edit-col-code" class="w-full border rounded p-2">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Center Code</label>
+                        <input type="text" id="edit-cen-code" class="w-full border rounded p-2">
+                    </div>
+                </div>
+
+                <div class="border-t pt-4 mt-4">
+                    <h4 class="font-bold text-gray-800 mb-3">Result Information</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">GPA</label>
+                            <input type="text" id="edit-gpa" class="w-full border rounded p-2">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                            <select id="edit-status" class="w-full border rounded p-2">
+                                <option value="Passed">Passed</option>
+                                <option value="Failed">Failed</option>
+                                <option value="Withheld">Withheld</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Course Grades (JSON)</label>
+                        <textarea id="edit-grades" rows="5" class="w-full border rounded p-2 font-mono text-xs bg-gray-50"></textarea>
+                        <p class="text-xs text-gray-500 mt-1">Format: [{"code": "501", "grade": "A+"}, ...]</p>
+                    </div>
+                </div>
+            </div>
+            <div class="p-6 border-t bg-gray-50 flex justify-end gap-3 sticky bottom-0">
+                <button id="cancel-edit-btn" class="px-4 py-2 text-gray-600 hover:bg-gray-200 rounded">Cancel</button>
+                <button id="save-student-btn" class="px-4 py-2 bg-brand-600 text-white rounded hover:bg-brand-700">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="../src/admin-dashboard.js"></script>
+</body>
+</html>

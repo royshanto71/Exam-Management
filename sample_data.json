@@ -1,0 +1,25 @@
+[
+  {
+    "roll_number": "213401",
+    "name": "Sarah Ahmed",
+    "father_name": "Ahmed Ali",
+    "mother_name": "Fatima Begum",
+    "college": "Dhaka City College",
+    "college_code": "5701",
+    "exam_center": "Tejgaon College",
+    "center_code": "349",
+    "exam_code": "2203",
+    "session": "2018-19",
+    "subject": "Computer Science",
+    "reg_number": "18234098",
+    "student_type": "Regular",
+    "results": {
+      "gpa": "3.75",
+      "status": "Passed",
+      "course_grades": [
+        { "code": "501", "grade": "A+" },
+        { "code": "502", "grade": "A" }
+      ]
+    }
+  }
+]
